@@ -5,7 +5,7 @@ under the Vasicek short-rate model, with a study of collateral and wrong-way ris
 
 ![Exposure profile](exposure_profile.png)
 
-🇫🇷 [French version of this project](https://github.com/Ashraf-Parasha/xva-swap-de-taux)
+📄 [PDF report (3 pages)](1_xva_interest_rate_swap.pdf) · 🇫🇷 [French version of this project](https://github.com/Ashraf-Parasha/xva-swap-de-taux)
 
 ## Method
 
@@ -76,7 +76,7 @@ pip install numpy matplotlib
 python xva_swap.py
 ```
 
-A detailed write-up is in `1_xva_interest_rate_swap.pdf`.
+A detailed write-up is in the [PDF report](1_xva_interest_rate_swap.pdf).
 
 ---
 
