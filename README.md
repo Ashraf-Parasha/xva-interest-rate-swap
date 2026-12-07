@@ -77,3 +77,7 @@ python xva_swap.py
 ```
 
 A detailed write-up is in `1_xva_interest_rate_swap.pdf`.
+
+---
+
+Bilal Ashraf · Master's Degree in Mathematical Engineering, Université Côte d'Azur
