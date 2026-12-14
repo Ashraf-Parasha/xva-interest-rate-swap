@@ -5,7 +5,7 @@ under the Vasicek short-rate model, with a study of collateral and wrong-way ris
 
 ![Exposure profile](exposure_profile.png)
 
-📄 [PDF report (3 pages)](1_xva_interest_rate_swap.pdf) · 🇫🇷 [French version of this project](https://github.com/Ashraf-Parasha/xva-swap-de-taux)
+📄 [PDF report (4 pages)](1_xva_interest_rate_swap.pdf) · [LaTeX](1_xva_interest_rate_swap.tex) · 🇫🇷 [French version of this project](https://github.com/Ashraf-Parasha/xva-swap-de-taux)
 
 ## Method
 
@@ -24,7 +24,7 @@ under the Vasicek short-rate model, with a study of collateral and wrong-way ris
 5. **Collateral.** A CSA threshold `H` caps the exposure at `min(V+, H)`.
 6. **Wrong-way risk.** The default intensity is made stochastic and correlated with rates:
    `lambda_t = lambda_0 * exp(beta * z_t - beta^2 / 2)`, with `z_t` the standardised short rate.
-   Its mean stays `lambda_0`, so only the dependence changes, not the average credit quality.
+   This normalisation targets the same mean intensity at positive dates. The survival curve can still change.
 
 ## Results
 

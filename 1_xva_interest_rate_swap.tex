@@ -1,0 +1,149 @@
+% Compile with XeLaTeX or Tectonic from the repository root.
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\usepackage[a4paper,margin=2.2cm,top=2.2cm,bottom=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,titlesec,fancyhdr}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={How much does default risk cost on an interest rate swap?},pdflang={en}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\setlength{\emergencystretch}{2em}
+\newcommand{\programme}{Master’s Degree in Mathematical Engineering}
+\newcommand{\university}{Université Côte d’Azur}
+\newcommand{\institution}{\programme\ \textperiodcentered\ \university}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\fancyfoot[L]{\footnotesize\institution}
+\fancyfoot[R]{\footnotesize\thepage}
+
+\titleformat{\section}[block]{\Large\bfseries}{\thesection.}{0.6em}{}[\vspace{0.1em}\titlerule]
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.2em}{0.8em}
+\titlespacing*{\subsection}{0pt}{1em}{0.4em}
+\newcommand{\reporttitle}[3]{%
+  {\large\bfseries #1}\\[0.15em]
+  {\small\institution}\par
+  \vspace{0.4em}\rule{\linewidth}{0.8pt}\par\vspace{0.8em}
+  \begin{center}
+    {\Large\bfseries #2\par}\vspace{0.4em}
+    {\large\itshape #3\par}\vspace{0.3em}
+
+  \end{center}
+  \vspace{-0.2em}\rule{\linewidth}{0.4pt}\par\vspace{0.4em}}
+\newcommand{\keybox}[1]{%
+  \par\smallskip\begingroup\setlength{\fboxrule}{0.75pt}\setlength{\fboxsep}{8pt}%
+  \noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{#1}}\par\endgroup}
+\newcommand{\note}[1]{\par\bigskip\keybox{#1}}
+\newcommand{\fig}[2]{\par\medskip\centerline{\includegraphics[width=#1\linewidth]{#2.pdf}}\par\medskip}
+\renewcommand{\arraystretch}{1.4}
+
+\newcommand{\chart}[2]{\begin{center}\includegraphics[width=#1\linewidth]{exposure_profile.png}\par\smallskip
+\begin{minipage}{0.94\linewidth}\small\textbf{Figure 1.} #2\end{minipage}\end{center}}
+\begin{document}
+\reporttitle{Bilal Ashraf}
+  {How much does default risk cost on an interest rate swap?}
+  {CVA, DVA and FVA on a ten-year payer swap under the Vasicek model}
+\keybox{\textbf{In brief.} On a swap priced at par, expected losses from counterparty default amount to 24.57 basis points of notional. A collateral threshold of 1\% reduces this figure to 5.36 basis points. If credit quality deteriorates as rates rise, the loss can more than double in the stress scenario.}
+\section{Research question}
+A bank pays a fixed rate and receives a floating rate every quarter. The two legs have the same value at inception. A few years later, higher floating rates can turn the swap into a substantial asset. If the other party defaults then, the bank must replace the remaining cash flows at current prices.
+
+How much should the bank deduct from the clean value of the swap? We first isolate counterparty credit risk, then measure how collateral and the dependence between credit and interest rates affect the answer.
+\section{Key quantities}
+\textbf{Exposure.} At a payment date, let $V_t$ be the value of the remaining swap to the bank. Positive exposure $V_t^+=\max(V_t,0)$ is the amount at risk before recovery. Negative exposure in magnitude is $V_t^-=\max(-V_t,0)$. Their means are EE and ENE. The 95th percentile of simulated values measures potential future exposure on the positive side of this example.
+
+\textbf{Valuation adjustments.} CVA measures the expected discounted loss on the counterparty’s default. DVA reflects the bank’s own default on amounts it owes. FVA represents the net cost of borrowing and lending in this simplified funding model.
+
+\textbf{Units.} One basis point (bp) is 0.01\% of notional. A loss of 24.57 bp on a notional of €1 million amounts to €2,457. The program uses a unit notional, so all results scale linearly.
+\subsection{Assumptions}
+Maturity is ten years with quarterly payments. The counterparty and bank credit spreads are 150 and 60 bp respectively, with 40\% recovery for each. Borrowing and lending spreads are 50 and 20 bp. The parameters define an illustrative scenario without market calibration.
+
+\clearpage
+\section{From interest rates to exposure}
+\subsection{Simulating the short rate}
+Under the pricing measure, $dr_t=a(b-r_t)\,dt+\sigma\,dW_t$, with $a=0.10$, $b=3\%$, $\sigma=1\%$ and $r_0=2.5\%$. The Gaussian transition over a step $h$ is exact:
+\[
+r_{t+h}=r_t e^{-ah}+b(1-e^{-ah})+
+\sigma\sqrt{\frac{1-e^{-2ah}}{2a}}\,Z,\qquad Z\sim\mathcal N(0,1).
+\]
+The simulation uses 40,000 paths in 20,000 antithetic pairs and 240 steps. The short rate integral is approximated by a trapezoidal sum for discounting. Exposure is sampled at 40 payment dates. These two numerical approximations remain even with an exact rate transition.
+\subsection{Repricing after each payment}
+A zero-coupon bond with remaining term $u$ has price $P(t,t+u)=A(u)e^{-B(u)r_t}$, where
+\[
+B(u)=\frac{1-e^{-au}}{a},\quad
+\log A(u)=\left(b-\frac{\sigma^2}{2a^2}\right)(B(u)-u)
+-\frac{\sigma^2 B(u)^2}{4a}.
+\]
+Let $K$ be the par rate and $\delta=0.25$. Immediately after payment at $t_k$, the floating leg is worth $1-P(t_k,T_n)$. Deducting the remaining fixed coupons gives
+\[
+ V_k=1-P(t_k,T_n)-K\delta\sum_{j>k}P(t_k,T_j),\qquad
+ K=\frac{1-P(0,T_n)}{\delta\sum_{j=1}^nP(0,T_j)}.
+\]
+At maturity no coupons remain and exposure is zero.
+\subsection{Implementation}
+The code evaluates one matrix of discount bonds per reset date. Its rows represent scenarios and its columns represent future coupons. The following excerpt shows the calculation for a unit notional.
+\begin{verbatim}
+tau = pay_times[k:] - t_k
+p = bond_price(r_pay[:, k][:, None], tau[None, :])
+values[:, k] = (1 - p[:, -1]) - fixed_rate * DELTA * p.sum(axis=1)
+\end{verbatim}
+\keybox{\textbf{Numerical check.} The ten-year zero-coupon price is 0.77114 in simulation against 0.77106 analytically, a difference of 0.010\%. The fixed par rate is 2.6062\%.}
+
+\clearpage
+\section{Exposure and valuation adjustments}
+\chart{.78}{The expected positive exposure peaks near year four, around 3\% of notional. The dashed curve reaches about 11.5\%. The lower curve shows negative exposure with a minus sign.}
+Uncertainty rises over time while the number of outstanding coupons falls. Together these forces explain why the exposure peaks before maturity.
+\subsection{Weighting losses by default probability}
+For a spread $s$ and recovery $R$, take $\lambda=s/(1-R)$. The interval default probability is $\Delta p_k=e^{-\lambda t_{k-1}}-e^{-\lambda t_k}$. With a constant intensity independent of rates, set $E_k^\pm=\mathbb E[D(0,t_k)V_k^\pm]$, using pathwise discount factors $D$. Then
+\[
+\begin{aligned}
+\mathrm{CVA}&=(1-R_C)\sum_k E_k^+\,\Delta p_k^C,&
+\mathrm{DVA}&=(1-R_B)\sum_k E_k^-\,\Delta p_k^B,\\
+\mathrm{FVA}&=\sum_k (s_b E_k^+-s_l E_k^-)\,\Delta t_k .
+\end{aligned}
+\]
+The hazard rates are 2.5\% and 1\% per year, giving ten-year default probabilities of about 22\% and 9.5\% respectively.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}\toprule
+Adjustment & Magnitude (bp) & Signed effect (bp)\\\midrule
+Counterparty credit & 24.57 & $-24.57$\\
+Own credit & 10.03 & $+10.03$\\
+Funding & 5.58 & $-5.58$\\\midrule
+Total & & $-20.12$\\\bottomrule
+\end{tabular}
+\end{center}
+The Monte Carlo standard error of CVA is 0.07 bp, calculated across antithetic pairs. The bank’s own credit partly offsets counterparty losses, while funding increases the deduction.
+
+\clearpage
+\section{Sensitivity analysis}
+\subsection{Collateral}
+The simplified credit support agreement caps positive exposure at $H$. A threshold of 1\% on a €1 million trade leaves up to €10,000 unsecured. We replace $V^+$ by $\min(V^+,H)$ at each observation date and leave the default assumptions unchanged.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}\toprule Threshold & CVA (bp) & Reduction\\\midrule
+Unsecured &24.57&---\\
+5.0\%&18.28&25.6\%\\
+2.0\%&9.72&60.4\%\\
+1.0\%&5.36&78.2\%\\
+0.5\%&2.82&88.5\%\\\bottomrule
+\end{tabular}
+\end{center}
+\subsection{Wrong-way risk}
+In a separate unsecured experiment, the intensity depends on the standardised short rate $z_t$ through $\lambda_t=\lambda_0\exp(\beta z_t-\beta^2/2)$. At positive dates the normalisation targets the same mean intensity under a Gaussian law. The survival curve can still change. Default weights are computed path by path from the integrated intensity.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}\toprule Dependence $\beta$ & CVA (bp) & Change from independence\\\midrule
+$-0.5$ &13.38&$-45.5\%$\\
+$0$ &24.57&$0.0\%$\\
+$+0.5$ &38.79&$+57.9\%$\\
+$+1.0$ &52.31&$+112.9\%$\\\bottomrule
+\end{tabular}
+\end{center}
+When rates rise, the payer swap tends to gain value. Under positive dependence, the counterparty becomes riskier at the same time. This explains the rise to 52.31 bp.
+\section{Limits and replication}
+A one-factor, single-curve model allows negative rates. Collateral moves instantly and CVA and DVA omit first-to-default effects. A time-dependent Hull--White model could fit the initial curve. A portfolio extension could model netting, delays in margin transfers and exposure during close-out.
+
+Run \texttt{python xva\_swap.py} with NumPy and Matplotlib. The simulation seed is 42.
+
+
+\end{document}
