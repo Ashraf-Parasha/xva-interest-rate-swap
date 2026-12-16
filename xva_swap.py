@@ -91,7 +91,7 @@ def cva_wrong_way(disc_factor, pos_exposure, r_pay, grid, beta):
     """CVA with a stochastic default intensity correlated with the short rate.
 
     lambda_t = lambda_0 * exp(beta * z_t - beta^2 / 2),  z_t = standardised r_t,
-    so that E[lambda_t] = lambda_0 for every beta (same average credit quality).
+    targeting the same mean intensity at positive dates. Survival probabilities can vary.
     beta > 0: counterparty credit worsens when rates rise -> wrong-way risk
     for a payer swap.
     """
@@ -102,6 +102,7 @@ def cva_wrong_way(disc_factor, pos_exposure, r_pay, grid, beta):
     lam = lam0 * np.exp(beta * z - 0.5 * beta**2)
     integral = np.cumsum(0.5 * (lam[:, 1:] + lam[:, :-1]) * np.diff(grid), axis=1)
     survival = np.hstack([np.ones((len(lam), 1)), np.exp(-integral)])
+    print(f"beta = {beta:+.1f}   cumulative ten-year default probability = {1 - survival[:, -1].mean():.2%}")
     d_pd = survival[:, :-1] - survival[:, 1:]
     return (1 - REC_C) * np.mean(np.sum(disc_factor[:, 1:] * pos_exposure[:, 1:] * d_pd, axis=1))
 
